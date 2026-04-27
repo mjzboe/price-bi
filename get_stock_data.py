@@ -2,6 +2,7 @@ import tushare as ts
 import pandas as pd
 import os
 import argparse
+import time
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -61,18 +62,28 @@ def main():
     with pd.ExcelWriter(output_file, engine='openpyxl') as writer:
         for ts_code, name in stocks.items():
             print(f"正在获取 {name} ({ts_code}) 的数据...")
-            try:
-                df = pro.daily(ts_code=ts_code, start_date=start_date, end_date=end_date)
+            df = None
+            for attempt in range(3):
+                try:
+                    df = pro.daily(ts_code=ts_code, start_date=start_date, end_date=end_date)
+                    break
+                except Exception as e:
+                    if attempt < 2:
+                        wait_time = 2 * (attempt + 1)
+                        print(f"  第 {attempt + 1} 次获取失败: {e}，等待 {wait_time} 秒后重试...")
+                        time.sleep(wait_time)
+                    else:
+                        print(f"  获取 {name} 数据时失败，已重试 3 次: {e}")
 
-                if df is not None and not df.empty:
-                    df = df.sort_values('trade_date').reset_index(drop=True)
-                    df['股票名称'] = name
-                    df.to_excel(writer, sheet_name=name, index=False)
-                    print(f"成功获取 {name} 的数据，共 {len(df)} 条记录")
-                else:
-                    print(f"未获取到 {name} 的数据")
-            except Exception as e:
-                print(f"获取 {name} 数据时出错: {e}")
+            if df is not None and not df.empty:
+                df = df.sort_values('trade_date').reset_index(drop=True)
+                df['股票名称'] = name
+                df.to_excel(writer, sheet_name=name, index=False)
+                print(f"成功获取 {name} 的数据，共 {len(df)} 条记录")
+            elif df is None:
+                print(f"未获取到 {name} 的数据（网络错误）")
+            else:
+                print(f"未获取到 {name} 的数据")
 
     print(f"\n数据获取完成，已保存到 {output_file}")
 
