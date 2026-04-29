@@ -106,8 +106,18 @@ class ExcSQLTool(BaseTool):
         args = json.loads(params)
         sql_input = args['sql_input']
         database = args.get('database', 'stock')
+        
+        # 从环境变量获取数据库凭据
+        db_user = os.getenv('DB_USER', 'student123')
+        db_password = os.getenv('DB_PASSWORD', 'student321')
+        db_host = os.getenv('DB_HOST', 'rm-uf6z891lon6dxuqblqo.mysql.rds.aliyuncs.com')
+        db_port = os.getenv('DB_PORT', '3306')
+        
+        # 构建数据库连接字符串
+        db_url = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_host}:{db_port}/{database}?charset=utf8mb4'
+        
         engine = create_engine(
-            f'mysql+mysqlconnector://student123:student321@rm-uf6z891lon6dxuqblqo.mysql.rds.aliyuncs.com:3306/{database}?charset=utf8mb4',
+            db_url,
             connect_args={'connect_timeout': 10}, pool_size=10, max_overflow=20
         )
         try:
