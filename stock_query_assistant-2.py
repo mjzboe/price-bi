@@ -1,6 +1,4 @@
 import os
-import asyncio
-from typing import Optional
 import dashscope
 from qwen_agent.agents import Assistant
 from qwen_agent.gui import WebUI
@@ -8,15 +6,11 @@ import pandas as pd
 from sqlalchemy import create_engine
 from qwen_agent.tools.base import BaseTool, register_tool
 import matplotlib.pyplot as plt
-import io
-import base64
 import time
 import numpy as np
 
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'SimSun', 'Arial Unicode MS']
 plt.rcParams['axes.unicode_minus'] = False
-
-ROOT_RESOURCE = os.path.join(os.path.dirname(__file__), 'resource')
 
 dashscope.api_key = os.getenv('DASHSCOPE_API_KEY', '')
 dashscope.timeout = 30
@@ -51,31 +45,6 @@ CREATE TABLE stock_history_data (
 
 每当 exc_sql 工具返回 markdown 表格和图片时，你必须原样输出工具返回的全部内容（包括图片 markdown），不要只总结表格，也不要省略图片。这样用户才能直接看到表格和图片。
 """
-
-functions_desc = [
-    {
-        "name": "exc_sql",
-        "description": "对于生成的SQL，进行SQL查询",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "sql_input": {
-                    "type": "string",
-                    "description": "生成的SQL语句",
-                }
-            },
-            "required": ["sql_input"],
-        },
-    },
-]
-
-_last_df_dict = {}
-
-def get_session_id(kwargs):
-    messages = kwargs.get('messages')
-    if messages is not None:
-        return id(messages)
-    return None
 
 def select_x_ticks(df, max_ticks=10):
     """
@@ -135,9 +104,8 @@ class ExcSQLTool(BaseTool):
 
     def call(self, params: str, **kwargs) -> str:
         import json
-        import matplotlib.pyplot as plt
-        import io, os, time
-        import numpy as np
+        import os
+        import time
         args = json.loads(params)
         sql_input = args['sql_input']
         database = args.get('database', 'stock')
