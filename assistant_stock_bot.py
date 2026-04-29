@@ -162,16 +162,22 @@ def generate_stock_chart(df_sql, save_path):
             elif df_sql[date_col].dtype == 'object':
                 df_sql[date_col] = pd.to_datetime(df_sql[date_col])
             
+            # 初始化变量，避免未定义错误
+            stock_name = ''
+            ts_code = ''
+            
             if has_multiple_stocks:
                 # 多只股票对比
-                for ts_code in df_sql['ts_code'].unique():
-                    stock_data = df_sql[df_sql['ts_code'] == ts_code]
-                    stock_name = stock_data['stock_name'].iloc[0] if 'stock_name' in columns else ts_code
+                stock_name = '多只股票'
+                ts_code = '对比分析'
+                for code in df_sql['ts_code'].unique():
+                    stock_data = df_sql[df_sql['ts_code'] == code]
+                    name = stock_data['stock_name'].iloc[0] if 'stock_name' in columns else code
                     # 绘制收盘价
                     if 'close' in columns:
-                        ax.plot(stock_data[date_col], stock_data['close'], label=f'{stock_name} 收盘价', marker='o', linewidth=2)
+                        ax.plot(stock_data[date_col], stock_data['close'], label=f'{name} 收盘价', marker='o', linewidth=2)
                     elif '收盘价' in columns:
-                        ax.plot(stock_data[date_col], stock_data['收盘价'], label=f'{stock_name} 收盘价', marker='o', linewidth=2)
+                        ax.plot(stock_data[date_col], stock_data['收盘价'], label=f'{name} 收盘价', marker='o', linewidth=2)
             else:
                 # 单只股票
                 stock_name = df_sql['stock_name'].iloc[0] if 'stock_name' in columns else ''
