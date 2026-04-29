@@ -203,13 +203,17 @@ class ArimaStockTool(BaseTool):
             sql = """
             SELECT trade_date, close, stock_name, ts_code
             FROM stock_history_data
-            WHERE ts_code = %s
-            AND trade_date >= %s
-            AND trade_date <= %s
+            WHERE ts_code = :ts_code
+            AND trade_date >= :start_date
+            AND trade_date <= :end_date
             ORDER BY trade_date ASC
             """
             
-            df = pd.read_sql(sql, engine, params=(ts_code, one_year_ago_int, today_int))
+            df = pd.read_sql(sql, engine, params={
+                'ts_code': ts_code,
+                'start_date': one_year_ago_int,
+                'end_date': today_int
+            })
             
             if len(df) == 0:
                 return f"错误：未找到股票代码 {ts_code} 在过去一年的数据"
