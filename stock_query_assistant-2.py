@@ -134,6 +134,8 @@ class ExcSQLTool(BaseTool):
             return f"{md}\n\n{img_md}"
         except Exception as e:
             return f"SQL执行或可视化出错: {str(e)}"
+        finally:
+            engine.dispose()
 
 def generate_stock_chart(df_sql, save_path):
     """
